@@ -1,4 +1,4 @@
-/* ===== GAME: фейерверки, барабан, летящие баллы, снегопад ===== */
+/* ===== GAME: фейерверки, барабан, летящие баллы, снегопад, комета ===== */
 
 /* фейерверки на canvas */
 let FXCV=null,FXCT=null,FXP=[],FXRUN=false;
@@ -67,6 +67,8 @@ function snowfall(){
   const pts=[[2,60],[14,90],[30,70],[46,100],[62,80],[78,95],[92,65]];
   tr.innerHTML=pts.map((p,i)=>`<span style="left:${p[0]}vw;height:${p[1]}px;border-width:0 ${p[1]*0.55}px ${p[1]}px ${p[1]*0.55}px;opacity:${.3+i*.08}"></span>`).join('');
   document.body.appendChild(tr);
+  const cm=document.createElement('div');cm.className='comet';
+  document.body.appendChild(cm);
 }
 
 /* барабан «Поле чудес» */
@@ -110,6 +112,7 @@ function spinWheel(cb){
   const start=WHEEL_AR, turns=5+Math.random()*3;
   const target=WHEEL_AR+turns*Math.PI*2+Math.random()*Math.PI*2;
   const t0=performance.now(), dur=3200+Math.random()*900;
+  const cv=document.getElementById('drum');
   function frame(now){
     const p=Math.min((now-t0)/dur,1);
     const ease=1-Math.pow(1-p,3);
