@@ -7,24 +7,10 @@ function T(){return S.teams||[]}
 function scr(id){return S.scores&&S.scores[id]!=null?S.scores[id]:0}
 function bg(id){return S.badges&&S.badges[id]?S.badges[id]:-1}
 
-/* ===== аудио ===== */
-const AU={bg:null,fx:null};
-function playTrack(n,loop=true){
-  if(AU.bg){AU.bg.pause();AU.bg=null;}
-  const src=TRACKS[n]; if(!src)return;
-  const a=new Audio(src); a.loop=loop; a.volume=.45;
-  a.play().catch(()=>{});
-  AU.bg=a;
-}
-function stopTrack(){if(AU.bg){AU.bg.pause();AU.bg=null;}}
-function playCut(i){
-  const a=new Audio('audio/song'+String(i).padStart(2,'0')+'.mp3');
-  a.volume=.85; a.play().catch(()=>toast('Файл audio/song'+String(i).padStart(2,'0')+'.mp3 не найден в папке — подложи нарезки рядом'));
-}
-function playFilm(i){
-  const a=new Audio('audio/film'+String(i).padStart(2,'0')+'.mp4');
-  a.volume=.85; a.play().catch(()=>toast('Файл audio/film'+String(i).padStart(2,'0')+'.mp4 не найден в папке — подложи отрывки рядом'));
-}
+/* ===== аудио: синтез без файлов (SYNTH из synth.js) ===== */
+function playTrack(n,loop=true){SYNTH.loop(n);}
+function stopTrack(){SYNTH.stop();}
+function playCut(i){SYNTH.cut(i);}
 
 /* ===== таймер ===== */
 let TIM=null;
