@@ -6,7 +6,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function T(){return S.teams||[]}
 function scr(id){return S.scores&&S.scores[id]!=null?S.scores[id]:0}
 
-/* ===== аудио: синтез без файлов (SYNTH из synth.js) ===== */
+/* ===== аудио: реальный синтез (SYNTH из synth.js) ===== */
 function playTrack(n,loop=true){SYNTH.loop(n);}
 function stopTrack(){SYNTH.stop();}
 function playCut(i){SYNTH.cut(i);}
@@ -91,6 +91,59 @@ function refreshScores(){
   if(mx>0)T().forEach((_,i)=>{if(scr(i)===mx){const c=document.getElementById('score-'+i);if(c)c.parentElement.classList.add('leader');}});
 }
 
+/* ===== Дед Мороз и Снегурочка ===== */
+const DED_IMG='https://yaart-web-alice-images.s3.yandex.net/70d336aef7bd11f1a7a52abf93b3c2ab:1';
+const SN_IMG='https://yaart-web-alice-images.s3.yandex.net/70d228aef7bd11f1a40406ab351e0fab:1';
+const DED_SAY=[
+ 'Здравствуйте, детишки! Эфир идёт!',
+ 'С наступающим! Дед Мороз на связи.',
+ 'Мандарины перед эфиром вымыть!',
+ 'Кто первый ответил — тому первый мандарин!',
+ 'Жетоны не красть — они федеральная собственность!',
+ 'Эх, разговорился! Дальше по программе.',
+ 'Берегите ушки — сейчас фанфары!',
+ 'В Новый год даже коты добрые. Но ненадолго.',
+ 'Микрофон не воруют — одолживают!',
+ 'Дым из трубы? Значит, Новый год уже в пути!',
+ 'Записывайте, кто сколько баллов заработал!',
+ 'Ещё одно слово — и у меня уже настроение зимнее!'
+];
+const SEG_SAY={
+ intro:'Команды на старт! Эфир начинается!',
+ choir:'Встаньте — поём всем залом!',
+ sto:'Топ-1 — как мандарин: съел — счастлив!',
+ melody:'Ушки на макушке — сейчас зазвучит!',
+ poem:'Рифмуем! Поэты — вперёд!',
+ draw:'Художник, рисуй смелее!',
+ riddles:'Мозги в плавках — и в бой!',
+ terms:'Объясняй! Но без запретных слов!',
+ pant:'Слов нет — только жесты!',
+ field:'Крути барабан! Но помни про Банкрот!',
+ mil:'Подумайте дважды — как перед подарком!',
+ cinema:'Узнал фильм? Кричи громче!',
+ weak:'Шесть секунд — не медлите!',
+ morozko:'Дары спрятаны. Ищите честно!',
+ ad:'Перерыв! Мандарины и чай всем!'};
+let dedEl=null,dedSayT=null;
+function dedInit(){
+  if(document.querySelector('.dedmoroz'))return;
+  const w=document.createElement('div');w.className='dedmoroz';
+  w.innerHTML=`<div class="ded-say"></div>
+   <img class="ded-pic" alt="Дед Мороз" src="${DED_IMG}" onerror="this.style.display='none'">
+   <img class="snowmaiden" alt="Снегурочка" src="${SN_IMG}" onerror="this.style.display='none'">`;
+  document.body.appendChild(w);
+  dedEl=w;
+  w.querySelector('.ded-pic').onclick=()=>dedSay(DED_SAY[Math.floor(Math.random()*DED_SAY.length)]);
+  w.querySelector('.snowmaiden').onclick=()=>dedSay('Снегурочка: Здравствуйте! Желаю всем весёлого эфира!');
+  setInterval(()=>{dedSay(DED_SAY[Math.floor(Math.random()*DED_SAY.length)]);},50000);
+}
+function dedSay(msg){
+  if(!dedEl)return;
+  const s=dedEl.querySelector('.ded-say');
+  s.textContent=msg;s.classList.add('show');
+  clearTimeout(dedSayT);dedSayT=setTimeout(()=>s.classList.remove('show'),6000);
+}
+
 /* ===== экран 1: регистрация ===== */
 function screenSetup(){
   stopTrack();
@@ -111,10 +164,13 @@ function screenSetup(){
     <div class="foot-note">Играется с одного экрана — проектора или ноутбука. Музыка и эффекты встроены в сайт.</div>
   </div>`);
   firework(2);
+  setTimeout(()=>dedSay('Здравствуйте, детишки! Регистрируйтесь — эфир скоро!'),900);
 }
 function startGame(){
   S.teams=[0,1,2,3].map(i=>{const v=document.getElementById('tn'+i).value.trim();return v||'Команда '+(i+1);});
-  S.setup=true;save();smallWin();screenMenu();
+  S.setup=true;save();smallWin();
+  dedSay('Команды зарегистрированы! Эфир начинается!');
+  screenMenu();
 }
 
 /* ===== экран 2: сетка вещания ===== */
@@ -139,11 +195,15 @@ function screenMenu(){
       <button class="btn ghost" onclick="resetAll()">Сбросить эфир</button>
     </div>
   </div>`);
+  if(Math.random()<.7)setTimeout(()=>dedSay(DED_SAY[Math.floor(Math.random()*DED_SAY.length)]),700);
 }
 function resetAll(){if(confirm('Обнулить счёт и названия команд?')){S={teams:[],done:{},badges:{},scores:{},setup:false};save();screenSetup();}}
 
 function markDone(id){S.done[id]=1;save();}
-function openSeg(id){const s=SEG.find(x=>x.id===id);window._cur=s;playTrack(s.track);renderSeg(s);}
+function openSeg(id){
+  const s=SEG.find(x=>x.id===id);window._cur=s;playTrack(s.track);renderSeg(s);
+  dedSay(SEG_SAY[s.type]||DED_SAY[0]);
+}
 function segHeader(s,extra=''){
   return `<div class="rub">${s.rub}${s.n?(' · ПРОГРАММА '+String(s.n).padStart(2,'0')):''}</div>
    <h1 class="k">${esc(s.nm)}</h1>
@@ -160,4 +220,13 @@ function navBar(s,next=true){
   </div>`;
 }
 function segFooter(s){markDone(s.id);return '';}
-function trackNote(n){return `<div class="foot-note mono">♪ фон: ${TRKN[n]} — лупом; нарезки его глушат на время</div>`;}
+function trackNote(n){return `<div class="foot-note mono">♪ фон: ${TRKN[n]}</div>`;}
+
+/* ===== init ===== */
+function init(){
+  snowfall();
+  comet();
+  dedInit();
+  if(S.setup&&T().length===4)screenMenu();else screenSetup();
+}
+init();
