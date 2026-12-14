@@ -1,28 +1,33 @@
 /* ===== SYNTH v3: настоящие мелодии из архива + синтез-эффекты =====
    Фоны и нарезки — mp3/opus из открытых коллекций Internet Archive:
-   • va-2020-opus-128 — «Новогодние детские песни» (сборник)
-   • made-in-ussr — «0484. Поющие Гитары - Синий иней.mp3» (оригинал 1968)
+   • Известные mp3-хиты: Дискотека Авария, ABBA, Wham!, Bobby Helms,
+     Пропаганда, Дэя, Стрелки, шлягеры детства и «В лесу родилась ёлочка»
    Эффекты интерфейса (фанфары, тик) — синтез Web Audio, файлы не нужны.
    Если архив недоступен — автоматический fallback на синтез. */
 
 const AUD_SRC={
- kids:'https://archive.org/download/va-2020-opus-128/',
- ussr:'https://archive.org/download/made-in-ussr/'
-};
+ metel:'https://archive.org/download/20191104_20191104_1712/',
+ avaria:'https://archive.org/download/20210516_20210516_2025/',
+ ngkm:'https://archive.org/download/noviy-god-knam-mchitsya/',
+ abba:'https://archive.org/download/abba-happy-new-year_202301/',
+ wham:'https://archive.org/download/WhamLastChristmas_0/',
+ jbr:'https://archive.org/download/bobby-helms-jingle-bell-rock-1/',
+ det100:'https://archive.org/download/100-2016/',
+ vlesu:'https://archive.org/download/v_lesu_1/'};
 const BGS={
- 1:['kids','VA - Бубенцы, бубенцы радостно галдят.opus'],
- 2:['kids','VA - Новый год к нам идёт.opus'],
- 3:['kids','VA - Зима, потолок ледяной.opus'],
- 4:['kids','VA - Новогодние игрушки, свечи и хлопушки.opus']};
+ 1:['metel','Замела метелица город мой.mp3'],
+ 2:['avaria','Дэя - С Новым Годом.mp3'],
+ 3:['avaria','Стрелки - С новым годом.mp3'],
+ 4:['avaria','Звезды Музыки Первого - Новый год с новой строчки.mp3']};
 const CUTS={
- 1:['kids','VA - Пять минут.opus'],
- 2:['kids','VA - В лесу Родилась Ёлочка.opus'],
- 3:['kids','VA - Кабы не было Зимы.opus'],
- 4:['kids','VA - Три белых коня.opus'],
- 5:['kids','VA - Расскажи, снегурочка.opus'],
- 6:['kids','VA - Песенка о снежинке, пока часы двенадцать бьют.opus'],
- 7:['kids','VA - Маленькой Ёлочке холодно зимой.opus'],
- 8:['ussr','0484. Поющие Гитары - Синий иней.mp3']};
+ 1:['avaria','Дискотека Авария - Новогодняя.mp3'],
+ 2:['ngkm','NoviyGodKNamMchitsya.mp3'],
+ 3:['abba','ABBA_-_Happy_New_Year.mp3'],
+ 4:['wham','Last_Christmas__Wham.mp3'],
+ 5:['jbr','Bobby Helms  Jingle Bell Rock (1).mp3'],
+ 6:['det100','100 лучших шлягеров детства (2016)/047. Расскажи Снегурочка.mp3'],
+ 7:['det100','100 лучших шлягеров детства (2016)/008. Снежинка.mp3'],
+ 8:['vlesu','v_lesu_1.mp3']};
 
 const M2F=m=>440*Math.pow(2,(m-69)/12);
 const CUT_LEN_MS=19000; /* максимальная длительность нарезки */
@@ -166,7 +171,7 @@ const SYNTH={
 
 /* ---------- реальные файлы: фоны и нарезки ---------- */
 let bgA=null,cutA=null,bgHeld=false;
-function synURL(p){return AUD_SRC[p[0]]+encodeURIComponent(p[1]);}
+function synURL(p){return AUD_SRC[p[0]]+p[1].split('/').map(encodeURIComponent).join('/');}
 function fadeAout(a,back){
   if(!a){back();return;}
   const iv=setInterval(()=>{a.volume=Math.max(0,a.volume-.12);},120);
