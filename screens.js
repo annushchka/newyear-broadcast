@@ -122,7 +122,7 @@ function renderMel(s){
   const c=s.cuts[window._mc],num=window._mc+1;
   b.innerHTML=`<div class="round-tab">НАРЕЗКА ${num} ИЗ ${s.cuts.length}${c.x2?' · ДВОЙНЫЕ ОЧКИ':''}</div>
    <div class="cutbar"><button class="btn gold" onclick="playCut(${num})">▶ Нарезка ${num}</button>
-     <span class="foot-note">15–20 сек, затем «стоп». Первым поднял руку — отвечает.</span></div>
+     <span class="foot-note">мелодия играет сама, файлов не нужно</span></div>
    <div style="margin-top:14px"><button class="btn ghost" onclick="showMelAns(${window._mc},this)">Показать ответ</button></div>
    <div id="melans${window._mc}"></div>
    <div style="margin-top:12px"><button class="btn" onclick="window._mc++;renderMel()">Следующая мелодия →</button></div>`;
@@ -170,7 +170,7 @@ function renderField(s){
   const w=s.words[window._fwd];
   window._hints=w.h; window._hi=0;
   b.innerHTML=`<div class="round-tab">СЛОВО ${window._fwd+1} ИЗ ${s.words.length} · ${w.w.length} БУКВ</div>
-   <div class="letters">${w.w.split('').map((ch,i)=>`<div class="ltile" data-ch="${esc(ch)}" onclick="openLetter(this)">&nbsp;</div>`).join('')}</div>
+   <div class="letters">${w.w.split('').map(ch=>`<div class="ltile" data-ch="${esc(ch)}" onclick="openLetter(this)">&nbsp;</div>`).join('')}</div>
    <div class="pickbar"><span style="color:var(--dim);font-size:13px;align-self:center">подсказка (−1 балл):</span>
      ${T().map((t,i)=>`<button class="pick" onclick="addPts(${i},-1);giveHint()">${esc(t)}</button>`).join('')}
    </div><div id="hintbox" class="foot-note"></div>
@@ -207,8 +207,7 @@ function renderCinema(s){
   if(window._ci>=s.films.length){b.innerHTML='<div class="foot-note">Кинозал закрыт. Жетон — команде с наибольшим числом очков.</div>';return;}
   const f=s.films[window._ci];
   b.innerHTML=`<div class="round-tab">ОТРЫВОК ${window._ci+1} ИЗ ${s.films.length}</div>
-   <div class="cutbar"><button class="btn gold" onclick="playFilm(${window._ci+1})">▶ Отрывок ${window._ci+1}</button>
-     <span class="foot-note">20–30 сек. Если зал молчит — открывай подсказки.</span></div>
+   <div class="cutbar"><span class="foot-note">Отрывок играет ведущий с планшета (презентация) — на сайте только подсказки и таймер.</span></div>
    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
      ${f.h.map((hh,i)=>`<button class="btn ghost" onclick="showHintC(this,${['5','3','1'][i]},'${esc(hh).replace(/'/g,"\\'")}')">Подсказка ${i+1} (${['5','3','1'][i]} балл${['5','3','1'][i]==='5'?'':'а'})</button>`).join('')}
    </div><div id="cinhint${window._ci}" class="bonus-line"></div>
