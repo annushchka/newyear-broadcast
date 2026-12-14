@@ -227,6 +227,32 @@ function init(){
   snowfall();
   comet();
   dedInit();
-  if(S.setup&&T().length===4)screenMenu();else screenSetup();
+  if(S.setup&&T().length===4)screenTitle(true);else screenTitle(false);
 }
 init();
+
+/* ---------- титульник ---------- */
+function screenTitle(skipSetup){
+  stopTrack();
+  const tv=['19:00 «Доброе утро» (запись)','19:15 «Сто к одному»','19:37 «Угадай мелодию»','19:49 «Поле чудес»','20:10 «Морозко»','21:30 Финал · «Телегруппа года»'];
+  h(`<div class="wrap title-wrap">
+    <div class="ticker"><div class="ticker-in">ВНИМАНИЕ! ВНИМАНИЕ! ГОВОРИТ КАНАЛ СССР-1 · НОВОГОДНИЙ ЭФИР · 15 ПРОГРАММ · КУЛЬМИНАЦИЯ В 21:30 · ДЕД МОРОЗ УЖЕ В СТУДИИ · ВНИМАНИЕ!</div></div>
+    <div class="title-main">
+      <div class="rub">ТЕЛЕПЕРЕДАЧА · РЕТРО-КАНАЛ СССР-1</div>
+      <h1 class="k title-big">Эфир не прервётся</h1>
+      <div class="title-sub">31 декабря 1976 года · за минуты до Нового года сигнал пропал · 4 команды восстанавливают эфир</div>
+      <div class="title-tv">
+        <div class="tv-cap">ТЕЛЕПРОГРАММА НА СЕГОДНЯ</div>
+        ${tv.map(x=>'<div class="tv-line">'+x+'</div>').join('')}
+      </div>
+      <button class="btn gold big" onclick="enterAir(${skipSetup})">▶ Войти в эфир</button>
+      <div class="foot-note"><span class="rec-dot">●</span> В ЭФИРЕ · 4 КОМАНДЫ · 15 ПРОГРАММ · ДЕД МОРОЗ НА ЛИНИИ</div>
+    </div>
+    <div class="title-bars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>`);
+  if(window.firework)firework(2);
+}
+function enterAir(skip){
+  SYNTH.fx('big');
+  if(skip){screenMenu();}else{screenSetup();}
+}
