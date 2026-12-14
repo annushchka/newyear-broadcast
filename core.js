@@ -5,7 +5,6 @@ try{const r=localStorage.getItem(LS); if(r)S=Object.assign(S,JSON.parse(r));}cat
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 function T(){return S.teams||[]}
 function scr(id){return S.scores&&S.scores[id]!=null?S.scores[id]:0}
-function bg(id){return S.badges&&S.badges[id]?S.badges[id]:-1}
 
 /* ===== аудио: синтез без файлов (SYNTH из synth.js) ===== */
 function playTrack(n,loop=true){SYNTH.loop(n);}
@@ -24,6 +23,7 @@ function timer(sec,box){
     digits.classList.toggle('warn',left<=10);
     bar.style.width=(left/sec*100)+'%';
     if(left<=0){clearInterval(TIM);digits.textContent='0:00';digits.classList.remove('warn');
+      SYNTH.fx('bad');
       digits.style.animation='none';setTimeout(()=>digits.style.animation='',50);}
     left--;
   }
@@ -40,16 +40,19 @@ function toast(msg){
   document.body.appendChild(t);setTimeout(()=>t.remove(),2600);
 }
 function confetti(n=80){
-  const colors=['#d8a93f','#f4d47c','#c0392b','#3fae6a','#4a7fd4','#fff'];
+  const colors=['#ffd44d','#ffe98f','#ff5a5a','#57e6d0','#c78bff','#fff','#ff7eb6'];
   for(let i=0;i<n;i++){
     const c=document.createElement('div');c.className='confetti';
     c.style.left=Math.random()*100+'vw';c.style.top='-5vh';
     c.style.background=colors[i%colors.length];
-    c.style.animationDuration=(2.5+Math.random()*2.5)+'s';
-    c.style.animationDelay=(Math.random()*1.5)+'s';
-    document.body.appendChild(c);setTimeout(()=>c.remove(),5500);
+    c.style.borderRadius=Math.random()<.4?'50%':'2px';
+    c.style.animationDuration=(2.5+Math.random()*2.8)+'s';
+    c.style.animationDelay=(Math.random()*1.6)+'s';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5600);
   }
 }
+function bigWin(){confetti(100);firework(4);SYNTH.fx('big');}
+function smallWin(){confetti(26);firework(1);SYNTH.fx('win');}
 
 /* ===== панель команд ===== */
 function teamsBar(withBadge=false){
@@ -68,8 +71,19 @@ function teamsBar(withBadge=false){
      </div>
    </div>`).join('')+'</div>';
 }
-function addPts(i,d){S.scores[i]=(S.scores[i]||0)+d;save();refreshScores();}
-function giveBadge(i){if(window._cur)S.badges[window._cur.id]=i;save();refreshScores();toast('Жетон «СЕГМЕНТ СНЯТ» → '+T()[i]);}
+function addPts(i,d){
+  S.scores[i]=(S.scores[i]||0)+d;save();
+  refreshScores();
+  if(d>0){const el=document.getElementById('score-'+i);if(el)el.classList.add('bump');
+    setTimeout(()=>{const e=document.getElementById('score-'+i);if(e)e.classList.remove('bump');},480);
+    scorePop(i,'+'+d);}
+  else scorePop(i,String(d));
+}
+function giveBadge(i){
+  if(window._cur)S.badges[window._cur.id]=i;save();refreshScores();
+  smallWin();
+  toast('🏆 Жетон «СЕГМЕНТ СНЯТ» → '+T()[i]);
+}
 function refreshScores(){
   T().forEach((t,i)=>{const el=document.getElementById('score-'+i);if(el)el.textContent=scr(i);});
   document.querySelectorAll('.team-card').forEach(c=>c.classList.remove('leader'));
@@ -82,24 +96,25 @@ function screenSetup(){
   stopTrack();
   const names=['Команда 1','Команда 2','Команда 3','Команда 4'];
   h(`<div class="wrap setup">
-    <div class="rub">РЕТРО-КАНАЛ «СССР-1»</div>
+    <div class="rub">РЕТРО-КАНАЛ «СССР-1» · ПРЕМЬЕРА ЭФИРА</div>
     <h1 class="k">Эфир не прервётся</h1>
-    <div class="lead">31 декабря 1976 года. Сигнал праздничного эфира пропал. 15 программ должны выйти в эфир без сбоев — иначе Новый год откладывается.</div>
+    <div class="lead">31 декабря 1976 года. Сигнал праздничного эфира пропал. 15 программ должны выйти в эфир без сбоев — иначе Новый год откладывается!</div>
     <div class="panel">
       <div class="rub">РЕГИСТРАЦИЯ ТЕЛЕГРУПП</div>
-      ${[0,1,2,3].map(i=>`<div class="tfield"><label>КОМАНДА ${i+1}</label>
+      ${[0,1,2,3].map(i=>`<div class="tfield"><label>КОМАНДА ${i+1} ${['🎄','⭐','🔔','❄'][i]}</label>
         <input id="tn${i}" placeholder="${names[i]}" value="${esc(S.teams[i]||'')}" maxlength="24"></div>`).join('')}
-      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn gold big" onclick="startGame()">Начать эфир</button>
-        <span class="foot-note" style="align-self:center">счёт сохранится в этом браузере</span>
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn gold big" onclick="startGame()">🎬 Начать эфир</button>
+        <span class="foot-note" style="margin:0">счёт сохранится в этом браузере</span>
       </div>
     </div>
-    <div class="foot-note">Дальше сайт ведёт сам: сетка вещания, таймеры, вопросы и счёт. Играется с одного экрана — проектора или ноутбука.</div>
+    <div class="foot-note">Играется с одного экрана — проектора или ноутбука. Музыка и эффекты встроены в сайт.</div>
   </div>`);
+  firework(2);
 }
 function startGame(){
   S.teams=[0,1,2,3].map(i=>{const v=document.getElementById('tn'+i).value.trim();return v||'Команда '+(i+1);});
-  S.setup=true;save();screenMenu();
+  S.setup=true;save();smallWin();screenMenu();
 }
 
 /* ===== экран 2: сетка вещания ===== */
@@ -108,7 +123,7 @@ function screenMenu(){
   const doneCount=Object.keys(S.badges||{}).length;
   h(`<div class="wrap">
     <div class="hdr"><span class="logo">СССР-1</span><span class="live">В ЭФИРЕ</span>
-      <span class="clock mono">сетка вещания · снято программ: ${doneCount}/15</span></div>
+      <span class="clock mono">сетка вещания · снято: ${doneCount}/15</span></div>
     ${teamsBar(true)}
     <div class="menu-grid">
       ${SEG.map(s=>{
@@ -120,7 +135,7 @@ function screenMenu(){
         </div>`;}).join('')}
     </div>
     <div class="navline">
-      <button class="btn ghost" onclick="screenFinal()">Итоги эфира</button>
+      <button class="btn ghost" onclick="screenFinal()">🏆 Итоги эфира</button>
       <button class="btn ghost" onclick="resetAll()">Сбросить эфир</button>
     </div>
   </div>`);
@@ -145,4 +160,4 @@ function navBar(s,next=true){
   </div>`;
 }
 function segFooter(s){markDone(s.id);return '';}
-function trackNote(n){return `<div class="foot-note mono">♪ фон: ${TRKN[n]} — играет лупом</div>`;}
+function trackNote(n){return `<div class="foot-note mono">♪ фон: ${TRKN[n]} — лупом; нарезки его глушат на время</div>`;}
