@@ -1,0 +1,81 @@
+/* ===== доработки: фото-фон, Дед Мороз, Снегурочка, комета, блеск ===== */
+
+/* фон — праздничная иллюстрация, поверх лёгкое затемнение для читабельности */
+body{
+  background:
+    linear-gradient(180deg,rgba(7,15,36,.8) 0%,rgba(13,31,66,.74) 45%,rgba(20,46,92,.68) 80%,rgba(29,60,120,.62) 100%),
+    url('https://yaart-web-alice-images.s3.yandex.net/5b33862bf7bd11f1bd5fd68937f3d343:1') center/cover no-repeat fixed,
+    linear-gradient(180deg,#070f24,#2a4f8f);
+}
+body::before{animation:twinkle 3.2s ease-in-out infinite alternate}
+
+/* комета — летит по небу каждые полминуты */
+.comet{position:fixed;top:7vh;left:-12vw;z-index:1;width:58px;height:20px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,233,143,.55) 42%,#fff 80%,#fff 100%);
+  border-radius:50%;filter:blur(1.5px);animation:cometfly 36s linear infinite}
+@keyframes cometfly{
+  0%{opacity:0;transform:translate(0,0) rotate(-9deg)}
+  2%{opacity:.95}
+  24%{opacity:.55;transform:translate(124vw,30vh) rotate(-9deg)}
+  26%,100%{opacity:0;transform:translate(124vw,30vh) rotate(-9deg)}}
+
+/* заголовок — устойчивое свечение */
+h1.k{animation:hdrIn .7s cubic-bezier(.2,1.4,.4,1),glowPulse 2.6s ease-in-out infinite alternate}
+@keyframes glowPulse{
+  from{text-shadow:0 3px 0 #6b4f10,0 0 30px rgba(255,212,77,.4)}
+  to{text-shadow:0 3px 0 #6b4f10,0 0 54px rgba(255,212,77,.8)}}
+
+/* карточки программ — пробегающий блик */
+.seg-card::before{content:'';position:absolute;top:0;left:-85%;width:55%;height:100%;z-index:1;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:skewX(-18deg);animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,66%{left:-85%}90%,100%{left:135%}}
+.seg-card:nth-child(2n)::before{animation-delay:1.6s}
+.seg-card:nth-child(3n)::before{animation-delay:3.1s}
+.seg-card.special::before{animation-delay:.8s}
+
+/* кнопка «золото» — мягкое пульсирующее свечение */
+.btn.gold{animation:goldGlow 2.4s ease-in-out infinite alternate}
+@keyframes goldGlow{
+  from{box-shadow:0 0 20px rgba(255,212,77,.45),0 4px 12px rgba(0,0,0,.4)}
+  to{box-shadow:0 0 34px rgba(255,212,77,.75),0 4px 12px rgba(0,0,0,.4)}}
+
+/* Дед Мороз: круглая рамка-порошок, реплики-пузыри */
+.dedmoroz{position:fixed;right:14px;bottom:14px;z-index:65;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.ded-pic{width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);
+  box-shadow:0 0 24px rgba(255,212,77,.6),0 6px 16px rgba(0,0,0,.55);
+  animation:bob 3.2s ease-in-out infinite;pointer-events:auto;cursor:pointer;
+  background:linear-gradient(140deg,#1b3a6b,#0c1f42)}
+.ded-say{background:linear-gradient(180deg,#fffdf4,#f3e9d2);color:#3a2a00;max-width:240px;padding:10px 14px;
+  border-radius:14px 14px 4px 14px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(10px) scale(.92);
+  transition:all .35s;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,212,77,.55);
+  pointer-events:none;font-family:Georgia,serif}
+.ded-say.show{opacity:1;transform:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* Снегурочка: тихий молчаливый советник слева */
+.snowmaiden{position:fixed;left:14px;bottom:14px;z-index:65;width:86px;height:86px;border-radius:50%;object-fit:cover;
+  border:3px solid #8ffce9;box-shadow:0 0 24px rgba(87,230,208,.6),0 6px 16px rgba(0,0,0,.55);
+  animation:bob 3.6s ease-in-out .5s infinite;pointer-events:auto;cursor:pointer;
+  background:linear-gradient(140deg,#1b3a6b,#0c1f42)}
+
+@media(max-width:900px){.snowmaiden{display:none}.ded-pic{width:72px;height:72px}}
+
+/* ===== титульник ===== */
+.title-wrap{min-height:78vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:18px}
+.ticker{overflow:hidden;white-space:nowrap;width:100%;max-width:900px;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);padding:7px 0;background:rgba(10,12,30,.55);border-radius:4px}
+.ticker-in{display:inline-block;padding-left:100%;animation:tick 26s linear infinite;font-size:15px;letter-spacing:2px;color:#ffd97a}
+@keyframes tick{to{transform:translateX(-100%)}}
+.title-big{font-size:clamp(44px,9vw,92px)!important;text-shadow:0 0 26px rgba(255,208,80,.45),0 0 60px rgba(255,120,60,.25);animation:glowPulse 2.4s ease-in-out infinite}
+.title-sub{font-size:17px;opacity:.92;max-width:620px}
+.title-tv{margin-top:6px;padding:14px 22px;background:rgba(8,10,24,.72);border:2px solid var(--gold);border-radius:10px;min-width:300px}
+.tv-cap{font-size:12px;letter-spacing:3px;color:var(--gold);margin-bottom:8px}
+.tv-line{font-size:15px;padding:3px 0;border-bottom:1px dashed rgba(255,208,80,.25)}
+.title-bars{display:flex;height:14px;width:100%;max-width:640px;border-radius:4px;overflow:hidden;margin-top:8px}
+.title-bars span{flex:1}
+.title-bars span:nth-child(1){background:#d8d8d8}.title-bars span:nth-child(2){background:#ffd44d}
+.title-bars span:nth-child(3){background:#2ec4b6}.title-bars span:nth-child(4){background:#4a9fe8}
+.title-bars span:nth-child(5){background:#c78bff}.title-bars span:nth-child(6){background:#ff5a5a}
+.rec-dot{color:#ff4d4d;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
